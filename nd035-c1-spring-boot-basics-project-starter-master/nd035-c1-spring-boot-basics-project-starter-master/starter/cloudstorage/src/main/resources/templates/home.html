@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SuperDuperDrive Home</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container mt-4">
+    <h2>Welcome to SuperDuperDrive!</h2>
+
+    <!-- Logout Button -->
+    <form class="d-inline" method="POST" action="/logout">
+        <button type="submit" class="btn btn-danger">Logout</button>
+    </form>
+
+    <ul class="nav nav-tabs mt-3">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#filesTab">Files</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#notesTab">Notes</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#credentialsTab">Credentials</a>
+        </li>
+    </ul>
+
+    <div class="tab-content mt-3">
+        <!-- FILES TAB -->
+        <div id="filesTab" class="tab-pane fade show active">
+            <h4>Files</h4>
+            <form method="POST" enctype="multipart/form-data" action="/files/upload">
+                <input type="file" name="file" required>
+                <button type="submit" class="btn btn-primary">Upload</button>
+            </form>
+            <table class="table mt-3">
+                <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="file : ${files}">
+                    <td th:text="${file.filename}"></td>
+                    <td>
+                        <a th:href="@{/files/view/{fileId}(fileId=${file.fileId})}" class="btn btn-success">View</a>
+                        <a th:href="@{/files/delete/{fileId}(fileId=${file.fileId})}" class="btn btn-danger">Delete</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- NOTES TAB -->
+        <div id="notesTab" class="tab-pane fade">
+            <h4>Notes</h4>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#noteModal">Add Note</button>
+            <table class="table mt-3">
+                <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="note : ${notes}">
+                    <td th:text="${note.noteTitle}"></td>
+                    <td th:text="${note.noteDescription}"></td>
+                    <td>
+                        <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#noteModal"
+                                th:attr="data-id=${note.noteId}, data-title=${note.noteTitle}, data-description=${note.noteDescription}">
+                            Edit
+                        </button>
+                        <a th:href="@{/notes/delete/{noteId}(noteId=${note.noteId})}" class="btn btn-danger">Delete</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- CREDENTIALS TAB -->
+        <div id="credentialsTab" class="tab-pane fade">
+            <h4>Credentials</h4>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#credentialModal">Add Credential</button>
+            <table class="table mt-3">
+                <thead>
+                <tr>
+                    <th>URL</th>
+                    <th>Username</th>
+                    <th>Password</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="credential : ${credentials}">
+                    <td th:text="${credential.url}"></td>
+                    <td th:text="${credential.username}"></td>
+                    <td th:text="${credential.password}"></td>
+                    <td>
+                        <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#credentialModal"
+                                th:attr="data-id=${credential.credentialId}, data-url=${credential.url}, data-username=${credential.username}, data-password=${credential.password}">
+                            Edit
+                        </button>
+                        <a th:href="@{/credentials/delete/{credentialId}(credentialId=${credential.credentialId})}" class="btn btn-danger">Delete</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Note Modal -->
+<div class="modal fade" id="noteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add/Edit Note</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/notes/save">
+                <div class="modal-body">
+                    <input type="hidden" name="noteId" id="noteId">
+                    <div class="mb-3">
+                        <label>Title</label>
+                        <input type="text" class="form-control" name="noteTitle" id="noteTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Description</label>
+                        <textarea class="form-control" name="noteDescription" id="noteDescription" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Credential Modal -->
+<div class="modal fade" id="credentialModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add/Edit Credential</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/credentials/save">
+                <div class="modal-body">
+                    <input type="hidden" name="credentialId" id="credentialId">
+                    <div class="mb-3">
+                        <label>URL</label>
+                        <input type="text" class="form-control" name="url" id="url" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Username</label>
+                        <input type="text" class="form-control" name="username" id="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Password</label>
+                        <input type="password" class="form-control" name="password" id="password" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
